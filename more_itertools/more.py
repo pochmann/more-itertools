@@ -2608,7 +2608,10 @@ def locate(iterable, pred=bool, window_size=None):
     it = windowed(iterable, window_size, fillvalue=_marker)
     return compress(
         count(),
-        (pred(*(x for x in w if x is not _marker)) for w in it),
+        chain(
+            (pred(*(x for x in w if x is not _marker)) for w in islice(it, 1)),
+            starmap(pred, it)
+        )
     )
 
 
